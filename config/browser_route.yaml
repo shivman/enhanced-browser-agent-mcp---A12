@@ -1,0 +1,111 @@
+# BrowserAgent Route Configuration
+# This file demonstrates how to configure the BrowserAgent route
+
+route:
+  name: "BrowserAgent"
+  type: "browser"
+  description: "Web automation and form filling agent"
+  
+agent:
+  class: "BrowserAgent"
+  module: "browser.browser_agent"
+  prompt_path: "prompts/browser_prompt.txt"
+  
+capabilities:
+  - "form_filling"
+  - "web_navigation"
+  - "element_interaction"
+  - "page_analysis"
+  - "error_recovery"
+  
+browser_actions:
+  navigation:
+    - "open_tab"
+    - "go_to_url"
+    - "go_back"
+    - "search_google"
+  
+  interaction:
+    - "click_element"
+    - "input_text"
+    - "scroll_down"
+    - "scroll_up"
+    - "wait"
+  
+  analysis:
+    - "get_page_structure"
+    - "get_interactive_elements"
+    - "take_screenshot"
+  
+form_filling_strategy:
+  steps:
+    - "page_analysis"
+    - "element_mapping"
+    - "sequential_filling"
+    - "form_submission"
+  
+error_handling:
+  fallback_strategies:
+    - "retry_with_different_selector"
+    - "scroll_to_find_element"
+    - "wait_for_page_load"
+    - "alternative_submission"
+  
+lifecycle:
+  initialization:
+    - "parse_instruction"
+    - "extract_url_and_data"
+    - "validate_input"
+  
+  execution:
+    - "open_target_url"
+    - "analyze_page_structure"
+    - "identify_form_elements"
+    - "fill_form_fields"
+    - "submit_form"
+    - "verify_success"
+  
+  completion:
+    - "report_results"
+    - "cleanup_resources"
+    - "update_session"
+
+# Example usage in perception routing
+perception_routing:
+  route: "browser"
+  instruction_to_browser: "Navigate to https://example.com/contact and fill: {'name': 'John Doe', 'email': 'john@example.com', 'message': 'Hello world'}"
+  
+# Integration with main agent loop
+agent_loop_integration:
+  early_exit_condition: "route == 'browser'"
+  execution_method: "_browser()"
+  session_tracking: "BrowserSnapshot"
+  
+# MCP Server Integration
+mcp_integration:
+  server: "browserMCP"
+  tools:
+    - "open_tab"
+    - "go_to_url"
+    - "click_element_by_index"
+    - "input_text"
+    - "get_enhanced_page_structure"
+    - "get_interactive_elements"
+  
+# Configuration for different form types
+form_types:
+  contact_form:
+    fields: ["name", "email", "phone", "message"]
+    submit_button: ["Submit", "Send", "Contact Us"]
+    
+  registration_form:
+    fields: ["username", "email", "password", "confirm_password"]
+    submit_button: ["Register", "Sign Up", "Create Account"]
+    
+  survey_form:
+    fields: ["age", "gender", "occupation", "feedback"]
+    submit_button: ["Submit Survey", "Send Feedback"]
+    
+  order_form:
+    fields: ["product", "quantity", "shipping_address", "payment"]
+    submit_button: ["Place Order", "Checkout", "Buy Now"] 

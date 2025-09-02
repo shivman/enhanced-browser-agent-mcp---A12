@@ -1,0 +1,5 @@
+{
+  "username_input_result_1A": "success",
+  "password_input_result_2A": "success",
+  "login_button_click_result_3A": "'NoneType' object has no attribute 'registry'"
+}
