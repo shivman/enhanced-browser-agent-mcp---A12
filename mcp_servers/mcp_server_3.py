@@ -22,10 +22,27 @@ import os
 import random
 
 load_dotenv()
-client = genai.Client(api_key=os.getenv("GEMINI_API_KEY"))
+
+_gemini_client = None
+
+
+def get_gemini_client():
+    """Lazy init so the MCP server can start without GEMINI_API_KEY (other tools still work)."""
+    global _gemini_client
+    if _gemini_client is False:
+        return None
+    if _gemini_client is not None:
+        return _gemini_client
+    key = os.getenv("GEMINI_API_KEY")
+    if not key:
+        _gemini_client = False
+        return None
+    _gemini_client = genai.Client(api_key=key)
+    return _gemini_client
+
 
 # Initialize FastMCP server
-mcp = FastMCP("ddg-search", timeout=20)
+mcp = FastMCP("ddg-search")
 
 
 # Duckduck not responding? Check this: https://html.duckduckgo.com/html?q=Model+Context+Protocol
@@ -91,7 +108,18 @@ async def webpage_url_to_llm_summary(input: SummaryInput, ctx: Context) -> dict:
 
         full_prompt = f"{prompt.strip()}\n\n[text below]\n{clean_text}"
 
-        response = client.models.generate_content(
+        gc = get_gemini_client()
+        if gc is None:
+            return {
+                "content": [
+                    TextContent(
+                        type="text",
+                        text="[error] Set GEMINI_API_KEY to use webpage_url_to_llm_summary; other web tools work without it.",
+                    )
+                ]
+            }
+
+        response = gc.models.generate_content(
             model="gemini-2.0-flash",
             contents=full_prompt
         )

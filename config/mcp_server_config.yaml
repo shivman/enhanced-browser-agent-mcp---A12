@@ -1,23 +1,28 @@
+# Portable paths: run `uv run python main.py` from the repo root.
+# Browser SSE: start your Session 12 browser MCP server so http://localhost:8100/sse is available.
+
 mcp_servers:
-  # - id: math
-  #   script: mcp_server_1.py
-  #   cwd: I:/TSAI/2025/EAG/Session 12/S12/mcp_servers
-  #   transport: stdio
-  #   description: "Most used Math tools, including special string-int conversions, fibonacci, python sandbox, shell and sql related tools"
-  # - id: documents
-  #   script: mcp_server_2.py
-  #   cwd: I:/TSAI/2025/EAG/Session 12/S12/mcp_servers
-  #   description: "Load, search and extract within webpages, local PDFs or other documents. Web and document specialist"
-  # - id: websearch
-  #   script: mcp_server_3.py
-  #   cwd: I:/TSAI/2025/EAG/Session 12/S12/mcp_servers
-  #   transport: stdio
-  #   description: "Webtools to search internet for queries and fetch content for a specific web page"
+  - id: math
+    script: mcp_server_1.py
+    cwd: mcp_servers
+    transport: stdio
+    description: "Math tools, fibonacci, string/int helpers, etc."
+  - id: documents
+    script: mcp_server_2.py
+    cwd: mcp_servers
+    transport: stdio
+    description: "RAG, webpages, PDF extraction"
+  - id: websearch
+    script: mcp_server_3.py
+    cwd: mcp_servers
+    transport: stdio
+    description: "DuckDuckGo search and raw HTML fetch"
+  - id: mixed
+    script: mcp_server_4.py
+    cwd: mcp_servers
+    transport: stdio
+    description: "Additional math/string tools"
   - id: webbrowsing
-    script: http://localhost:8100/sse  # SSE URL
+    script: http://localhost:8100/sse
     transport: sse
-    description: "Full Browser Access (persistent)"
-  # - id: mixed
-  #   script: mcp_server_4.py
-  #   cwd: I:/TSAI/2025/EAG/Session 12/S12/mcp_servers
-  #   description: "Most used Math tools"
+    description: "Full browser access (persistent) — requires local MCP on port 8100"
