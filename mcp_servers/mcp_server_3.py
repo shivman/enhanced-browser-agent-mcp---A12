@@ -15,31 +15,20 @@ from models import PythonCodeOutput
 from tools.web_tools_async import smart_web_extract
 from tools.switch_search_method import smart_search
 from mcp.types import TextContent
-from google import genai
 from dotenv import load_dotenv
+from pathlib import Path
 import asyncio
 import os
 import random
 
+# Project root on path so agent.model_manager can load config/
+_ROOT = Path(__file__).resolve().parent.parent
+if str(_ROOT) not in sys.path:
+    sys.path.insert(0, str(_ROOT))
+
+from agent.model_manager import ModelManager
+
 load_dotenv()
-
-_gemini_client = None
-
-
-def get_gemini_client():
-    """Lazy init so the MCP server can start without GEMINI_API_KEY (other tools still work)."""
-    global _gemini_client
-    if _gemini_client is False:
-        return None
-    if _gemini_client is not None:
-        return _gemini_client
-    key = os.getenv("GEMINI_API_KEY")
-    if not key:
-        _gemini_client = False
-        return None
-    _gemini_client = genai.Client(api_key=key)
-    return _gemini_client
-
 
 # Initialize FastMCP server
 mcp = FastMCP("ddg-search")
@@ -108,24 +97,8 @@ async def webpage_url_to_llm_summary(input: SummaryInput, ctx: Context) -> dict:
 
         full_prompt = f"{prompt.strip()}\n\n[text below]\n{clean_text}"
 
-        gc = get_gemini_client()
-        if gc is None:
-            return {
-                "content": [
-                    TextContent(
-                        type="text",
-                        text="[error] Set GEMINI_API_KEY to use webpage_url_to_llm_summary; other web tools work without it.",
-                    )
-                ]
-            }
-
-        response = gc.models.generate_content(
-            model="gemini-2.0-flash",
-            contents=full_prompt
-        )
-
-        raw = response.candidates[0].content.parts[0].text
-        summary = raw.encode("utf-8", errors="replace").decode("utf-8").strip()
+        mm = ModelManager()
+        summary = (await mm.generate_text(full_prompt)).strip()
 
         return {
             "content": [
@@ -168,4 +141,3 @@ if __name__ == "__main__":
             mcp.run()  # Run without transport for dev server
     else:
         mcp.run(transport="stdio")  # Run with stdio for direct execution
-        print("\nShutting down...")

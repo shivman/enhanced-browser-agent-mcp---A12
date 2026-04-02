@@ -1,3 +1,4 @@
+import json
 import uuid
 from datetime import datetime
 
@@ -10,6 +11,7 @@ from agent.agentSession import AgentSession
 from memory.memory_search import MemorySearch
 from action.execute_step import execute_step_with_mode
 from utils.utils import log_step, log_error, save_final_plan, log_json_block
+import re
 
 class Route:
     SUMMARIZE = "summarize"
@@ -64,11 +66,20 @@ class AgentLoop:
         self.session = AgentSession(self.session_id, query)
         self.query = query
         self.memory = MemorySearch().search_memory(query)
+        q = (query or "").lower()
+        is_live_form_task = (
+            ("forms.gle" in q or "google form" in q or "form" in q)
+            and any(k in q for k in ("fill", "submit", "enter", "complete", "visit"))
+        )
+        if is_live_form_task:
+            # Prevent memory summaries from short-circuiting a live browser run.
+            self.memory = []
         self.ctx.globals = {"memory": self.memory}
 
     async def _run_initial_perception(self):
         p_input = build_perception_input(self.query, self.memory, self.ctx)
         self.p_out = await self.perception.run(p_input, session=self.session)
+        self._enforce_browser_for_form_tasks()
 
         self.ctx.add_step(step_id=StepType.ROOT, description="initial query", step_type=StepType.ROOT)
         self.ctx.mark_step_completed(StepType.ROOT)
@@ -76,6 +87,29 @@ class AgentLoop:
 
         log_json_block('📌 Perception output (ROOT)', self.p_out)
         self.ctx._print_graph(depth=2)
+
+
+    def _enforce_browser_for_form_tasks(self):
+        """Do not short-circuit from memory for explicit form-fill requests."""
+        q = (self.query or '').lower()
+        asks_form_fill = (
+            ('forms.gle' in q or 'google form' in q or 'form' in q)
+            and any(k in q for k in ('fill', 'submit', 'enter', 'complete'))
+        )
+        if not asks_form_fill:
+            return
+
+        # Force real browser execution for this run.
+        self.p_out['original_goal_achieved'] = False
+        self.p_out['local_goal_achieved'] = False
+        self.p_out['route'] = Route.BROWSER
+        instr = self.p_out.get('instruction_to_browser') or ''
+        if not instr:
+            url_match = re.search(r'https?://\S+', self.query or '')
+            url = url_match.group(0) if url_match else 'https://forms.gle/6Nc6QaaJyDvePxLv7'
+            self.p_out['instruction_to_browser'] = (
+                f'Open {url}, fill all required fields with sensible test data, submit the form, and return a concise list of what was filled.'
+            )
 
     def _should_early_exit(self) -> bool:
         return (
@@ -87,6 +121,31 @@ class AgentLoop:
     async def _summarize(self):
         return await self.summarizer.summarize(self.query, self.ctx, self.p_out, self.session)
 
+    def _format_browser_agent_result(self, result) -> str:
+        """Pretty-print dict results from BrowserAgent (e.g. known Google Form flow) for the user."""
+        if not isinstance(result, dict):
+            return f"Browser automation completed: {result}"
+        lines: list[str] = []
+        if result.get("success"):
+            lines.append("Browser automation completed successfully.")
+        else:
+            err = result.get("error", "unknown error")
+            lines.append(f"Browser automation finished with issues: {err}")
+        filled = result.get("filled_fields")
+        if filled:
+            lines.append("")
+            lines.append("Filled fields (canonical key → index & value):")
+            lines.append(json.dumps(filled, indent=2, ensure_ascii=False))
+        reported = result.get("reported_answers")
+        if reported:
+            lines.append("")
+            lines.append("Report (question → answer):")
+            lines.append(json.dumps(reported, indent=2, ensure_ascii=False))
+        if not filled and not reported:
+            lines.append("")
+            lines.append(json.dumps(result, indent=2, ensure_ascii=False))
+        return "\n".join(lines).strip()
+
     async def _browser(self):
         """Handle browser automation tasks"""
         instruction_to_browser = self.p_out.get("instruction_to_browser", "")
@@ -96,7 +155,7 @@ class AgentLoop:
             # Call the BrowserAgent to handle the task
             result = await self.browser.run(instruction_to_browser, self.session)
             self.status = "success"
-            self.final_output = f"Browser automation completed: {result}"
+            self.final_output = self._format_browser_agent_result(result)
             return self.final_output
         except Exception as e:
             log_error(f"Browser automation failed: {e}")

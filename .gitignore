@@ -1,0 +1,42 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+.venv/
+venv/
+env/
+
+# Env & secrets
+.env
+.env.*
+!.env.example
+
+# IDE / OS
+.idea/
+.vscode/
+*.swp
+.DS_Store
+
+# Testing / coverage
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Runtime agent state (local only)
+action/sandbox_state/*
+!action/sandbox_state/.gitkeep
+
+memory/session_logs/*
+!memory/session_logs/.gitkeep
+
+memory/session_summaries_index/*
+!memory/session_summaries_index/.gitkeep
+
+# Playwright / browser MCP
+**/test-results/
+**/playwright-report/
+
+# Logs
+*.log

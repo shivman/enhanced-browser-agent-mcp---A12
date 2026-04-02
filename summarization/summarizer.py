@@ -1,9 +1,7 @@
 
-import os
 import json
 from pathlib import Path
 from utils.utils import log_step, log_error, log_json_block
-from google.genai.errors import ServerError
 import time
 from utils.utils import log_step, log_error, save_final_plan
 from agent.agentSession import SummarizerSnapshot
@@ -15,10 +13,7 @@ from agent.model_manager import ModelManager
 
 
 class Summarizer:
-    def __init__(self, summarizer_prompt_path: str, api_key: str | None = None, model: str = "gemini-2.0-flash"):
-        self.api_key = api_key or os.getenv("GEMINI_API_KEY")
-        if not self.api_key:
-            raise ValueError("GEMINI_API_KEY not found in environment or explicitly provided.")
+    def __init__(self, summarizer_prompt_path: str, api_key: str | None = None, model: str | None = None):
         self.model = ModelManager()
         self.summarizer_prompt_path = summarizer_prompt_path
 
@@ -46,20 +41,6 @@ class Summarizer:
                 )
             )
             return response
-        except ServerError as e:
-            print(f"🚫 Summarizer LLM ServerError: {e}")
-            if session:
-                session.add_summarizer_snapshot(
-                    SummarizerSnapshot(
-                        run_id=str(uuid.uuid4()),
-                        input=s_input,
-                        summary_output="",
-                        success=False,
-                        error=str(e)
-                    )
-                )
-
-            return "Summary unavailable due to model error (503)."
         except Exception as e:
             print(f"❌ Unexpected Summarizer Exception: {e}")
             if session:

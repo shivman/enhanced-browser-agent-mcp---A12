@@ -16,7 +16,7 @@ class ClickableElementProcessor:
 		clickable_elements = list()
 		for child in dom_element.children:
 			if isinstance(child, DOMElementNode):
-				if child.highlight_index:
+				if child.highlight_index is not None:
 					clickable_elements.append(child)
 
 				clickable_elements.extend(ClickableElementProcessor.get_clickable_elements(child))

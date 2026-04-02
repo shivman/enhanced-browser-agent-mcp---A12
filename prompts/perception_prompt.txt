@@ -63,6 +63,9 @@ Your tasks:
 
 ## ✅ OUTPUT FORMAT (ERORLL + route + summarization/browser instruction)
 
+**MANDATORY JSON SCHEMA — every response MUST be a single JSON object that includes ALL of the keys below.**
+If there are no extractable entities, you MUST still output `"entities": []` (empty array). Never omit a key.
+
 ```json
 {
   "entities": ["..."],

@@ -31,6 +31,32 @@ def _parse_and_validate(raw_json: str, required_keys: list[str] = None) -> dict:
         validate_required_keys(parsed, required_keys)
     return parsed
 
+def parse_llm_json_optional(text: str, debug: bool = False) -> dict | None:
+    """
+    Parse JSON from LLM output without requiring specific keys (for recovery / merge with defaults).
+    Returns None if no JSON object could be parsed.
+    """
+    extractors = [
+        ("fenced", extract_json_block_fenced),
+        ("balanced", extract_json_block_balanced),
+    ]
+    for name, extractor in extractors:
+        raw_json = extractor(text)
+        if raw_json:
+            try:
+                return json.loads(raw_json)
+            except json.JSONDecodeError:
+                continue
+    raw_json = extract_json_block_balanced(text)
+    if raw_json:
+        try:
+            repaired = repair_json(raw_json)
+            return json.loads(repaired)
+        except Exception:
+            return None
+    return None
+
+
 def parse_llm_json(text: str, required_keys: list[str] = None, debug: bool = False) -> dict:
     """
     Attempts to robustly parse a JSON object from LLM output.

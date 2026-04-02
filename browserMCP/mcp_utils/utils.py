@@ -263,6 +263,18 @@ async def filter_essential_interactive_elements(element_tree, strict_mode: bool 
         
         # STRICT MODE: Only allow essential form/navigation elements
         if strict_mode:
+            # ARIA / custom widgets (Google Forms: div role=radio, etc.) — include clickable container
+            role = element.attributes.get('role', '').lower()
+            if role in ('radio', 'checkbox', 'menuitemradio', 'menuitemcheckbox', 'switch', 'option'):
+                essential_elements.append(element)
+                continue
+            ac = element.attributes.get('aria-checked')
+            if ac is not None and str(ac).lower() in ('true', 'false', 'mixed') and tag_name in (
+                'div', 'span', 'label', 'li', 'p',
+            ):
+                essential_elements.append(element)
+                continue
+
             # Essential form elements only
             if tag_name in ['input', 'textarea', 'select', 'button']:
                 # Skip generic buttons without clear purpose

@@ -646,7 +646,16 @@ async def handle_tool_call(name: str, arguments: dict) -> list[dict]:
                             text = element.get_all_text_till_next_clickable_element().strip()[:50]
                             attributes = []
                             
-                            for attr in ["id", "name", "placeholder", "type", "href"]:
+                            for attr in [
+                                "id",
+                                "name",
+                                "placeholder",
+                                "type",
+                                "href",
+                                "role",
+                                "aria-checked",
+                                "aria-label",
+                            ]:
                                 if attr in element.attributes and element.attributes[attr]:
                                     attributes.append(f"{attr}='{element.attributes[attr]}'")
                             

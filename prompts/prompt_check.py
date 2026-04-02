@@ -1,7 +1,17 @@
-from google import genai
-import os
+"""Quick prompt smoke test using OpenAI-compatible providers (no Gemini)."""
+import asyncio
+import sys
+from pathlib import Path
+
 from dotenv import load_dotenv
 
+_ROOT = Path(__file__).resolve().parent.parent
+if str(_ROOT) not in sys.path:
+    sys.path.insert(0, str(_ROOT))
+
+from agent.model_manager import ModelManager
+
+load_dotenv()
 
 decision_1 = """
 {
@@ -18,66 +28,17 @@ decision_1 = """
 }
 }"""
 
-decision_2 = """
-{
-  "plan_mode": "mid_session",
-  "planning_strategy": "conservative"
-  "original_query": "Find number of BHK variants available in DLF Camelia from local sources.",
-  "current_plan_version": 1,
-  "current_plan": [
-    "Step 0: Use local RAG to get BHK variants.",
-    "Step 1: Extract types from raw text.",
-    "Step 2: Summarize answer cleanly."
-  ],
-  "completed_steps": [],
-  "current_step": {
-    "index": 0,
-    "description": "Use local RAG to find BHK types",
-    "execution_result": "None / tool failed",
-    "perception_feedback": {
-      "entities": [],
-      "result_requirement": "Numerical count of distinct BHK configurations in DLF Camelia, based on local data.",
-      "original_goal_achieved": false,
-      "reasoning": "The first step, intended to retrieve information about BHK types from local sources, failed. Without this initial data, we cannot proceed towards fulfilling the user's request for the number of BHK variants.",
-      "local_goal_achieved": false,
-      "local_reasoning": "The tool execution did not return any usable information. Therefore, the local goal of identifying BHK types using local RAG was not achieved."
-    },
-    "status": "failed"
-  }
-}
-"""
-
-perception_1 = """
-{
-  "snapshot_type": "user_query",
-  "raw_input": "Find number of BHK variants available in DLF Camelia from local sources.",
-  "memory_excerpt": {},
-  "prev_objective": "",
-  "prev_confidence": null
-}
-"""
-
-perecption_2 = """
-{
-  "snapshot_type": "step_result",
-  "step_index": 0,
-  "step_description": "Use local RAG to find BHK types",
-  "step_result": "None / tool failed",
-  "prev_objective": "List of BHK variants",
-  "prior_steps": []
-}
-"""
-with open("decision_prompt.txt", "r", encoding="utf-8") as f:
+with open(Path(__file__).parent / "decision_prompt.txt", "r", encoding="utf-8") as f:
     content = f.read()
 
 prompt = content + decision_1
 
-load_dotenv()
-api_key = os.getenv("GEMINI_API_KEY")
-client = genai.Client(api_key=api_key)
-response = client.models.generate_content(
-                    model="gemini-2.0-flash",
-                    contents=prompt)
 
-raw = response.text.strip()
-print(raw)
+async def main():
+    mm = ModelManager()
+    out = await mm.generate_text(prompt)
+    print(out[:4000])
+
+
+if __name__ == "__main__":
+    asyncio.run(main())

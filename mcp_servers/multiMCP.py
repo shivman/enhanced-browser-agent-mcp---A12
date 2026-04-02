@@ -200,9 +200,10 @@ class MultiMCP:
 
 
     async def shutdown(self):
+        # Best-effort shutdown: avoid surfacing AnyIO cancel-scope teardown noise on exit.
         for client in self.client_cache.values():
-            if client.session:
-                await client.session.__aexit__(None, None, None)
-            if client.session_context:
-                await client.session_context.__aexit__(None, None, None)
+            try:
+                await client.shutdown()
+            except Exception as e:
+                log_step(f"Ignoring shutdown error: {e}", symbol="⚠️")
 

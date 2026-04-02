@@ -784,6 +784,15 @@
     if (element.getAttribute("contenteditable") === "true" || element.isContentEditable) {
       return true;
     }
+
+    // Custom ARIA toggles (e.g. Google Forms div role=radio with aria-checked)
+    const ariaChecked = element.getAttribute("aria-checked");
+    if (ariaChecked === "true" || ariaChecked === "false" || ariaChecked === "mixed") {
+      const t = tagName;
+      if (t === "div" || t === "span" || t === "label" || t === "li" || t === "p") {
+        return true;
+      }
+    }
     
     // Added enhancement to capture dropdown interactive elements
     if (element.classList && (

@@ -1,3 +1,0 @@
-{
-  "search_results_0A": "Error executing action search_google: BrowserSession.get_state_summary() missing 1 required positional argument: 'cache_clickable_elements_hashes'"
-}

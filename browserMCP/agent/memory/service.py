@@ -48,9 +48,9 @@ class Memory:
 				self.config.embedder_model = 'text-embedding-3-small'
 				self.config.embedder_dims = 1536
 			elif llm_class == 'ChatGoogleGenerativeAI':
-				self.config.embedder_provider = 'gemini'
-				self.config.embedder_model = 'models/text-embedding-004'
-				self.config.embedder_dims = 768
+				self.config.embedder_provider = 'huggingface'
+				self.config.embedder_model = 'all-MiniLM-L6-v2'
+				self.config.embedder_dims = 384
 			elif llm_class == 'ChatOllama':
 				self.config.embedder_provider = 'ollama'
 				self.config.embedder_model = 'nomic-embed-text'

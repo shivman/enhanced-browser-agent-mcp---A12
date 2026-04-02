@@ -16,7 +16,7 @@ class MemoryConfig(BaseModel):
 	memory_interval: int = Field(default=10, gt=1, lt=100)
 
 	# Embedder settings
-	embedder_provider: Literal['openai', 'gemini', 'ollama', 'huggingface'] = 'huggingface'
+	embedder_provider: Literal['openai', 'ollama', 'huggingface'] = 'huggingface'
 	embedder_model: str = Field(min_length=2, default='all-MiniLM-L6-v2')
 	embedder_dims: int = Field(default=384, gt=10, lt=10000)
 

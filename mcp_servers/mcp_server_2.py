@@ -449,7 +449,7 @@ async def main():
             while True:
                 await asyncio.sleep(1)
         except KeyboardInterrupt:
-            print("\nShutting down...")
+            pass
 
 if __name__ == "__main__":
     asyncio.run(main())

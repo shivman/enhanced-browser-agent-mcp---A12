@@ -6,7 +6,11 @@ from memory.memory_indexer import build_or_update_index, INDEX_BASE
 from rapidfuzz import process, fuzz
 import re
 import spacy
-nlp = spacy.load("en_core_web_sm")
+
+try:
+    nlp = spacy.load("en_core_web_sm")
+except Exception:
+    nlp = spacy.blank("en")
 
 def extract_named_entities(text: str) -> set:
     doc = nlp(text)
